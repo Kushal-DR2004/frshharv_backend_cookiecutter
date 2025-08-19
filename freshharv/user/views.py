@@ -45,6 +45,3 @@ class ProfileViewSet(viewsets.ModelViewSet):
 
     def get_object(self):
         return self.request.user
-
-
-
