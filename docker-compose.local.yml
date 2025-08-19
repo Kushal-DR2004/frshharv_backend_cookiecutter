@@ -1,0 +1,69 @@
+volumes:
+  freshharv_local_postgres_data: {}
+  freshharv_local_postgres_data_backups: {}
+  freshharv_local_redis_data: {}
+
+services:
+  django: &django
+    build:
+      context: .
+      dockerfile: ./compose/local/django/Dockerfile
+    image: freshharv_local_django
+    container_name: freshharv_local_django
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - .:/app:z
+    env_file:
+      - ./.envs/.local/.django
+      - ./.envs/.local/.postgres
+    ports:
+      - '8000:8000'
+    command: /start
+
+  postgres:
+    build:
+      context: .
+      dockerfile: ./compose/production/postgres/Dockerfile
+    image: freshharv_production_postgres
+    container_name: freshharv_local_postgres
+    volumes:
+      - freshharv_local_postgres_data:/var/lib/postgresql/data
+      - freshharv_local_postgres_data_backups:/backups
+    env_file:
+      - ./.envs/.local/.postgres
+
+  redis:
+    image: docker.io/redis:6
+    container_name: freshharv_local_redis
+    volumes:
+      - freshharv_local_redis_data:/data
+
+  celeryworker:
+    <<: *django
+    image: freshharv_local_celeryworker
+    container_name: freshharv_local_celeryworker
+    depends_on:
+      - redis
+      - postgres
+    ports: []
+    command: /start-celeryworker
+
+  celerybeat:
+    <<: *django
+    image: freshharv_local_celerybeat
+    container_name: freshharv_local_celerybeat
+    depends_on:
+      - redis
+      - postgres
+    ports: []
+    command: /start-celerybeat
+
+  flower:
+    <<: *django
+    image: freshharv_local_flower
+    container_name: freshharv_local_flower
+    ports:
+      - '5555:5555'
+    command: /start-flower

@@ -1,0 +1,20 @@
+from django.urls import include
+from django.urls import path
+from rest_framework.routers import DefaultRouter
+
+from .views import FarmerViewSet
+
+router = DefaultRouter()
+router.register(r"farmers", FarmerViewSet, basename="product")
+
+
+urlpatterns = [
+    path("", include(router.urls)),
+    # path('', ProductList.as_view()),
+    # path('<int:pk>/' ,ProductDetail.as_view()),
+    # path('search/', ProductSearchAPIView.as_view()),
+    # path('review/', ReviewCreateView.as_view()),
+    # path('review/<int:pk>/' , ReviewDeleteView.as_view()),
+    # path('review/<int:pk>/like/', ReviewLikeView.as_view()),
+    # path('review/<int:pk>/unlike/', ReviewUnlikeView.as_view())
+]
